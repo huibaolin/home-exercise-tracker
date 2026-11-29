@@ -499,12 +499,12 @@
       </div>
       <div id="health-help-box" style="display:none;margin-top:10px;padding-top:10px;" class="border-t">
         <div class="callout">
-          <strong>3-Step iPhone Shortcuts Setup (One-Time):</strong>
+          <strong>Simple 1-Action Shortcuts Setup (iPhone &amp; iPadOS 17+):</strong>
           <ol style="margin:6px 0 4px;padding-left:18px;">
-            <li>Open the iPhone <strong>Shortcuts</strong> app → tap <strong>+</strong> → name it <code>Log Home Workout</code>.</li>
-            <li>Add two <strong>Get Dictionary Value</strong> actions on <em>Shortcut Input</em> with keys <code>type</code> and <code>minutes</code>.</li>
-            <li>Add <strong>Log Workout</strong> (Apple Health) using <code>type</code> and <code>minutes</code>.</li>
+            <li>Open <strong>Shortcuts</strong> → tap <strong>+</strong> → name it <code>Log Strength Workout</code> → add <strong>Log Workout</strong> (Health) → pick <strong>Traditional Strength Training</strong> → tap <strong>&gt;</strong> → set <strong>Date</strong> = <em>Current Date</em>, <strong>Duration</strong> = <em>Shortcut Input</em> (press &amp; hold Duration → Select Variable → Shortcut Input → tap pill → Type: <em>Number</em>, unit: <em>minutes</em>), <strong>Calories</strong> = <code>0</code>.</li>
+            <li><strong>Duplicate</strong> that shortcut → rename it <code>Log Elliptical Workout</code> → change workout type to <strong>Elliptical</strong> (and set <strong>Distance</strong> = <code>0</code>).</li>
           </ol>
+          <div style="margin-top:4px;font-size:11.5px;opacity:0.85;">Tip: If Duration won't pick <em>Shortcut Input</em> directly, add <strong>Get Numbers from Shortcut Input</strong> above <strong>Log Workout</strong> and use <em>Numbers</em> for Duration.</div>
         </div>
       </div>
     </section>
@@ -1122,18 +1122,13 @@
         return;
       }
       const actualMinutes = Math.max(0.1, Math.round((actualSec / 60) * 10) / 10);
-      const payload = {
-        type: isEllip ? 'Elliptical' : 'Traditional Strength Training',
-        minutes: actualMinutes,
-        seconds: actualSec,
-        date: today
-      };
-      const shortcutUrl = `shortcuts://run-shortcut?name=Log%20Home%20Workout&input=text&text=${encodeURIComponent(JSON.stringify(payload))}`;
+      const shortcutName = isEllip ? 'Log Elliptical Workout' : 'Log Strength Workout';
+      const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(shortcutName)}&input=text&text=${encodeURIComponent(String(actualMinutes))}`;
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (isIOS) { window.location.href = shortcutUrl; }
       else {
         document.getElementById('health-help-box').style.display = 'block';
-        summaryEl.textContent = `Ready for iPhone Shortcuts: ${payload.type} · ${payload.minutes} min (${formatDurationShort(actualSec)})`;
+        summaryEl.textContent = `Ready for "${shortcutName}": ${actualMinutes} min (${formatDurationShort(actualSec)})`;
       }
     };
 
