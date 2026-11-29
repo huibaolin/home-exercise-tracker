@@ -16,8 +16,8 @@
     html, body { margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 16px;
+      line-height: 1.55;
       background: var(--background, #f8fafc);
       color: var(--foreground, #0f172a);
       -webkit-font-smoothing: antialiased;
@@ -48,7 +48,7 @@
 
     /* Header */
     .header { padding: 2px 2px 6px; }
-    .header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .header h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
 
     /* Buttons & Inputs */
     .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -57,12 +57,12 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: 9px;
+      padding: 9px 14px;
+      border-radius: 10px;
       border: 1px solid var(--border, #cbd5e1);
       background: var(--card, #ffffff);
       color: var(--foreground, #0f172a);
-      font-size: 12.5px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -82,21 +82,21 @@
     .btn-danger { color: #dc2626; border-color: rgba(220, 38, 38, 0.35); }
     .btn-ghost { background: transparent; border-color: transparent; color: var(--muted-foreground, #64748b); padding: 5px 8px; }
     body.standalone-dark .btn-ghost { color: #94a3b8; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
-    .btn-lg { padding: 10px 22px; font-size: 14px; border-radius: 10px; }
+    .btn-sm { padding: 7px 12px; font-size: 14px; }
+    .btn-lg { padding: 12px 26px; font-size: 17px; border-radius: 11px; }
 
     .input, .select {
-      padding: 7px 10px;
-      border-radius: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border, #cbd5e1);
       background: var(--background, #ffffff);
       color: var(--foreground, #0f172a);
-      font-size: 13px;
+      font-size: 16px;
       font-family: inherit;
     }
     body.standalone-dark .input,
     body.standalone-dark .select { background: #0f172a; border-color: #334155; color: #f1f5f9; }
-    .input-sm { padding: 5px 8px; font-size: 12px; width: 76px; }
+    .input-sm { padding: 7px 10px; font-size: 15px; width: 88px; }
     .input-full { width: 100%; }
 
     /* Today's Workout Bar */
@@ -116,7 +116,7 @@
       flex: 1;
       min-width: 220px;
     }
-    .wotd-select { flex: 1; min-width: 190px; max-width: 340px; font-weight: 700; }
+    .wotd-select { flex: 1; min-width: 210px; max-width: 380px; font-weight: 700; }
     .wotd-level { font-weight: 600; }
 
     /* Player Layout */
@@ -126,8 +126,9 @@
       gap: 14px;
       align-items: start;
     }
-    @media (min-width: 860px) {
-      .player-grid { grid-template-columns: 7fr 4fr; }
+    @media (orientation: landscape) {
+      .list-card { display: none; }
+      .stage-wrap { max-height: 62vh; }
     }
     .stage-top {
       padding: 12px 16px;
@@ -137,7 +138,7 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .stage-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .stage-title { margin: 0; font-size: 21px; font-weight: 800; }
     .stage-wrap {
       position: relative;
       width: 100%;
@@ -152,9 +153,9 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 600;
       border: 1px solid var(--border, #cbd5e1);
       background: var(--card, rgba(255,255,255,0.92));
@@ -175,7 +176,7 @@
       flex-direction: column;
       gap: 10px;
     }
-    .cue-text { margin: 0; font-size: 12.5px; line-height: 1.45; }
+    .cue-text { margin: 0; font-size: 15.5px; line-height: 1.5; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 
     /* Exercise List */
@@ -190,7 +191,7 @@
       padding: 4px 2px;
       color: inherit;
       font: inherit;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -198,7 +199,7 @@
     }
     .list-items { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .list-items.collapsed { display: none; }
-    @media (min-width: 860px) {
+    @media (min-width: 860px) and (orientation: portrait) {
       .list-items.collapsed { display: flex; }
       .list-chevron { display: none; }
     }
@@ -221,17 +222,17 @@
       border-color: var(--primary, #0f766e);
       background: rgba(20, 184, 166, 0.12);
     }
-    .ex-btn-title { font-size: 12.5px; font-weight: 700; }
-    .ex-btn-sub { font-size: 12px; }
+    .ex-btn-title { font-size: 15px; font-weight: 700; }
+    .ex-btn-sub { font-size: 14px; }
     .check-dot {
-      width: 20px;
-      height: 20px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       border: 1px solid var(--border, #cbd5e1);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 14px;
       flex-shrink: 0;
     }
     .check-dot.done { background: #16a34a; border-color: #16a34a; color: #ffffff; }
@@ -245,7 +246,7 @@
       align-items: center;
       gap: 14px;
     }
-    .ellip-clock { font-size: 46px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+    .ellip-clock { font-size: 56px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
 
     /* 7-Day Strip */
     .strip-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
@@ -263,8 +264,8 @@
     }
     body.standalone-dark .day-tile { background: #0f172a; border-color: #243049; }
     .day-tile.selected { border-color: var(--primary, #0f766e); box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.25); }
-    .day-tile-dow { font-size: 12px; font-weight: 600; }
-    .day-tile-num { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .day-tile-dow { font-size: 13.5px; font-weight: 600; }
+    .day-tile-num { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .dots-row { display: flex; gap: 4px; height: 8px; align-items: center; }
     .dot { width: 7px; height: 7px; border-radius: 50%; }
     .dot-wrm { background: #16a34a; }
@@ -275,12 +276,12 @@
     /* Bottom Tabs */
     .other-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
     .other-tab {
-      padding: 8px 14px;
+      padding: 10px 16px;
       border-radius: 10px;
       border: 1px solid var(--border, #cbd5e1);
       background: var(--card, #ffffff);
       color: var(--foreground, #0f172a);
-      font-size: 12.5px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -299,37 +300,37 @@
     /* Secondary Panels */
     .section-stack { display: flex; flex-direction: column; gap: 14px; }
     .pad-card { padding: 14px 16px; }
-    .pad-card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
-    .pad-card h3 { margin: 14px 0 8px; font-size: 13.5px; font-weight: 700; }
+    .pad-card h2 { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+    .pad-card h3 { margin: 14px 0 8px; font-size: 16px; font-weight: 700; }
 
     .kpi-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
     .kpi-card { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border, #e2e8f0); background: var(--card, #ffffff); }
     body.standalone-dark .kpi-card { background: #131c31; border-color: #243049; }
-    .kpi-label { font-size: 12px; font-weight: 600; }
-    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 12px; }
+    .kpi-label { font-size: 14px; font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 14px; }
 
     .checkin-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 720px) { .checkin-grid { grid-template-columns: 1fr 1fr; } }
     .field-group { display: flex; flex-direction: column; gap: 6px; }
-    .field-label { font-size: 12px; font-weight: 700; }
+    .field-label { font-size: 14px; font-weight: 700; }
     .toggle-chip {
       display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px;
       border: 1px solid var(--border, #cbd5e1); background: var(--background, #f8fafc);
-      color: var(--foreground, #0f172a); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      color: var(--foreground, #0f172a); font-size: 15px; font-weight: 600; cursor: pointer;
     }
     body.standalone-dark .toggle-chip { background: #0f172a; border-color: #334155; color: #f1f5f9; }
     .toggle-chip[aria-pressed="true"] { background: rgba(22, 163, 74, 0.14); border-color: #16a34a; color: #15803d; }
     body.standalone-dark .toggle-chip[aria-pressed="true"] { background: rgba(22, 163, 74, 0.22); border-color: #22c55e; color: #86efac; }
 
-    .callout { padding: 10px 14px; border-radius: 10px; border-left: 3px solid #0d9488; background: rgba(20, 184, 166, 0.08); font-size: 12.5px; }
+    .callout { padding: 12px 16px; border-radius: 10px; border-left: 3px solid #0d9488; background: rgba(20, 184, 166, 0.08); font-size: 14.5px; }
     .table-wrap { width: 100%; overflow-x: auto; }
     .flash-highlight { box-shadow: 0 0 0 2px var(--primary, #0f766e); transition: box-shadow 0.25s ease; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border, #e2e8f0); vertical-align: middle; }
     body.standalone-dark th, body.standalone-dark td { border-color: #243049; }
-    th { font-weight: 700; font-size: 12px; color: var(--muted-foreground, #475569); }
+    th { font-weight: 700; font-size: 14px; color: var(--muted-foreground, #475569); }
     body.standalone-dark th { color: #94a3b8; }
     tr.clickable-row { cursor: pointer; }
     tr.clickable-row:hover { background: rgba(20, 184, 166, 0.08); }
@@ -375,15 +376,15 @@
           <option value="standard" selected>Standard · 3 sets</option>
           <option value="intense">Intense · 4 sets</option>
         </select>
-        <label id="wotd-warmup-label" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;">
+        <label id="wotd-warmup-label" style="display:inline-flex;align-items:center;gap:5px;font-size:14.5px;font-weight:600;cursor:pointer;">
           <input id="wotd-include-warmup" type="checkbox" checked style="accent-color:#0d9488;" />
           + Warm-Up
         </label>
       </div>
       <div class="btn-row">
-        <span id="wotd-progress" class="text-muted" style="font-size:12px;font-weight:600;"></span>
+        <span id="wotd-progress" class="text-muted" style="font-size:14.5px;font-weight:600;"></span>
         <button id="btn-wotd-skip" class="btn btn-sm" style="display:none;">Skip ▶▶</button>
-        <button id="btn-wotd-start" class="btn btn-primary" style="padding:8px 16px;font-size:13px;">▶ Start Workout</button>
+        <button id="btn-wotd-start" class="btn btn-primary" style="padding:10px 18px;font-size:16px;">▶ Start Workout</button>
       </div>
     </section>
 
@@ -395,9 +396,9 @@
           <div class="stage-top border-b">
             <div>
               <h2 id="ex-title" class="stage-title">Goblet Box Squat</h2>
-              <div id="ex-sub" class="text-muted" style="font-size:12px;">1 Dumbbell + Flat Bench · 3 × 8–10 reps</div>
+              <div id="ex-sub" class="text-muted" style="font-size:14.5px;">1 Dumbbell + Flat Bench · 3 × 8–10 reps</div>
             </div>
-            <span id="ex-badge" class="text-muted mono" style="font-size:12px;font-weight:700;">1 / 6</span>
+            <span id="ex-badge" class="text-muted mono" style="font-size:14.5px;font-weight:700;">1 / 6</span>
           </div>
 
           <!-- Animation Stage -->
@@ -435,12 +436,12 @@
                 <input id="player-wt" type="text" placeholder="lb / rods" class="input input-sm" style="width:84px;" aria-label="Weight or resistance" />
                 <input id="player-reps" type="text" placeholder="reps" class="input input-sm" style="width:68px;" aria-label="Reps completed" />
                 <button id="btn-player-log" class="btn btn-sm btn-primary">Save</button>
-                <span id="player-last-logged" class="text-muted" style="font-size:12px;"></span>
+                <span id="player-last-logged" class="text-muted" style="font-size:14.5px;"></span>
               </div>
             </div>
 
             <p id="ex-cue" class="cue-text text-muted"></p>
-            <div id="voice-status" class="text-muted" style="font-size:12px;font-weight:600;display:none;"></div>
+            <div id="voice-status" class="text-muted" style="font-size:14.5px;font-weight:600;display:none;"></div>
           </div>
         </div>
 
@@ -458,18 +459,18 @@
     <!-- Minimal Elliptical Start/Stop Card -->
     <section id="stage-elliptical-section" class="card no-print" style="display:none;overflow:hidden;">
       <div class="elliptical-stage surface-muted">
-        <div class="text-muted" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Elliptical Machine · Target 30–40 min</div>
+        <div class="text-muted" style="font-size:14.5px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Elliptical Machine · Target 30–40 min</div>
         <div id="ellip-clock" class="ellip-clock mono">00:00</div>
         <div class="btn-row">
           <button id="btn-ellip-start" class="btn btn-primary btn-lg">▶ Start Elliptical</button>
           <button id="btn-ellip-stop" class="btn btn-danger btn-lg" style="display:none;">■ Stop &amp; Save</button>
           <button id="btn-ellip-reset" class="btn btn-ghost btn-sm" style="display:none;">Reset</button>
         </div>
-        <div id="ellip-status" class="text-muted" style="font-size:12.5px;">Steady, conversational pace · Voice check-ins every 5 min</div>
+        <div id="ellip-status" class="text-muted" style="font-size:15px;">Steady, conversational pace · Voice check-ins every 5 min</div>
         <button id="btn-ellip-manual-toggle" class="btn btn-ghost btn-sm">Log minutes manually ▾</button>
         <div id="ellip-manual-row" class="btn-row" style="display:none;">
           <input id="ellip-quick-min" type="number" min="1" max="180" value="35" class="input input-sm" aria-label="Minutes" />
-          <span class="text-muted" style="font-size:12px;">min</span>
+          <span class="text-muted" style="font-size:14.5px;">min</span>
           <button id="btn-ellip-quick-save" class="btn btn-sm btn-primary">Save to Today</button>
         </div>
       </div>
@@ -479,7 +480,7 @@
     <section class="card pad-card no-print">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
         <h2 style="margin:0;">Last 7 Days</h2>
-        <div class="btn-row text-muted" style="font-size:12px;">
+        <div class="btn-row text-muted" style="font-size:14.5px;">
           <span><span class="dot dot-wrm" style="display:inline-block;margin-right:3px;"></span>Warm-Up</span>
           <span><span class="dot dot-str" style="display:inline-block;margin-right:3px;"></span>Strength</span>
           <span><span class="dot dot-car" style="display:inline-block;margin-right:3px;"></span>Elliptical</span>
@@ -491,7 +492,7 @@
     <!-- ==================== 4. SEND DATA TO APPLE HEALTH ==================== -->
     <section class="card no-print" style="padding:12px 16px;">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-        <span id="health-sync-summary" class="text-muted" style="font-size:12.5px;font-weight:500;">Sync today's workout to iPhone Apple Health</span>
+        <span id="health-sync-summary" class="text-muted" style="font-size:15px;font-weight:500;">Sync today's workout to iPhone Apple Health</span>
         <div class="btn-row">
           <button id="btn-apple-health" class="btn btn-health btn-sm">❤️ Send to Apple Health</button>
           <button id="btn-health-help" class="btn btn-ghost btn-sm">Setup?</button>
@@ -544,11 +545,11 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;margin-bottom:12px;" class="border-b">
               <div>
                 <h2 style="margin:0;">Daily Log Editor</h2>
-                <div id="log-save-status" class="text-muted" style="font-size:12px;">Auto-saves locally</div>
+                <div id="log-save-status" class="text-muted" style="font-size:14.5px;">Auto-saves locally</div>
               </div>
               <div class="btn-row">
                 <button id="btn-day-prev" class="btn btn-sm">←</button>
-                <input id="log-date" type="date" class="input" style="padding:4px 8px;font-size:12px;" aria-label="Log date" />
+                <input id="log-date" type="date" class="input" style="padding:6px 10px;font-size:15px;" aria-label="Log date" />
                 <button id="btn-day-today" class="btn btn-sm btn-primary">Today</button>
                 <button id="btn-day-next" class="btn btn-sm">→</button>
               </div>
@@ -572,7 +573,7 @@
                       <option value="workoutC">Legs, Upper Body &amp; Core Stability</option>
                     </select>
                     <input id="log-strength-min" type="number" min="0" max="240" placeholder="min" class="input input-sm" aria-label="Strength minutes" />
-                    <span class="text-muted" style="font-size:12px;">min</span>
+                    <span class="text-muted" style="font-size:14.5px;">min</span>
                   </div>
                 </div>
               </div>
@@ -583,7 +584,7 @@
                   <div class="btn-row">
                     <button id="chk-elliptical" class="toggle-chip" aria-pressed="false">✓ Elliptical</button>
                     <input id="log-cardio-min" type="number" min="0" max="180" placeholder="min" class="input input-sm" aria-label="Elliptical minutes" />
-                    <span class="text-muted" style="font-size:12px;">min</span>
+                    <span class="text-muted" style="font-size:14.5px;">min</span>
                   </div>
                 </div>
                 <div class="field-group">
@@ -629,7 +630,7 @@
         <div class="section-stack">
           <section class="card pad-card">
             <h2>Flexible Weekly Rhythm</h2>
-            <p class="text-muted" style="font-size:12px;margin:0 0 10px;">Alternate strength and Elliptical days on whichever schedule fits your week, avoiding 2 rest days in a row.</p>
+            <p class="text-muted" style="font-size:14.5px;margin:0 0 10px;">Alternate strength and Elliptical days on whichever schedule fits your week, avoiding 2 rest days in a row.</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Frequency</th><th>Workout</th><th>Equipment</th><th>Duration</th></tr></thead>
@@ -645,13 +646,13 @@
           </section>
 
           <section class="card pad-card">
-            <h2>Exercise List <span class="text-muted no-print" style="font-size:12px;font-weight:500;">(tap any row to play)</span></h2>
+            <h2>Exercise List <span class="text-muted no-print" style="font-size:14.5px;font-weight:500;">(tap any row to play)</span></h2>
             <div id="plan-tables-container"></div>
           </section>
 
           <section class="card pad-card">
             <h2>Progression &amp; Reference</h2>
-            <ul style="margin:0;padding-left:18px;font-size:12.5px;display:flex;flex-direction:column;gap:6px;">
+            <ul style="margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:6px;">
               <li><strong>Double Progression:</strong> Stay at the same weight/resistance until you cleanly hit the top of the rep range for all sets, then bump up by the smallest increment and restart at the lower rep count.</li>
               <li><strong>Controlled Form:</strong> Lower slowly (2–3 sec), breathe steadily, and stop 1–2 reps shy of failure.</li>
               <li><strong>BowFlex Setup Video:</strong> <a class="link-accent" href="https://www.youtube.com/watch?v=nRSuSQcCG5k" target="_blank" rel="noopener noreferrer">BowFlex Xtreme 2 SE Instructional Video ↗</a></li>
@@ -693,17 +694,17 @@
               <button id="btn-save-pdf" type="button" class="btn btn-primary">📄 Save PDF</button>
               <button id="btn-print" type="button" class="btn">🖨 Print</button>
             </div>
-            <div id="print-status" class="text-muted" style="font-size:12px;display:none;"></div>
+            <div id="print-status" class="text-muted" style="font-size:14.5px;display:none;"></div>
             <div class="btn-row border-t" style="padding-top:12px;">
-              <span class="text-muted" style="font-size:12px;font-weight:600;">Animation:</span>
+              <span class="text-muted" style="font-size:14.5px;font-weight:600;">Animation:</span>
               <button id="btn-play" class="btn btn-sm">Pause Motion</button>
               <button class="btn btn-sm speed-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
               <button class="btn btn-sm speed-btn btn-primary" data-speed="1" aria-pressed="true">1×</button>
               <button class="btn btn-sm speed-btn" data-speed="1.35" aria-pressed="false">1.35×</button>
             </div>
             <div class="btn-row border-t" style="padding-top:12px;">
-              <span class="text-muted" style="font-size:12px;font-weight:600;">Voice Coach:</span>
-              <select id="voice-select" class="select" aria-label="Coach Voice" style="padding:5px 8px;font-size:12px;max-width:220px;display:none;"></select>
+              <span class="text-muted" style="font-size:14.5px;font-weight:600;">Voice Coach:</span>
+              <select id="voice-select" class="select" aria-label="Coach Voice" style="padding:7px 10px;font-size:15px;max-width:250px;display:none;"></select>
               <button id="btn-speak-cue" class="btn btn-sm">🔊 Test / Read Current Cue</button>
             </div>
           </div>
