@@ -1,23 +1,44 @@
-# Home Workout PWA (iPhone & iPad Installable Web App)
+# Home Exercise Tracker
 
-This folder is a complete, offline-ready **Progressive Web App (PWA)** that installs onto your iPhone or iPad Home Screen with its own icon, runs full-screen without Safari's address bar, keeps the screen awake during guided workouts, and works completely offline.
+**Live Preview:** https://huibaolin.github.io/home-exercise-tracker/
 
-## Quickest Way to Put It Online (30 Seconds, Free)
+An offline-ready **Progressive Web App (PWA)** for iPhone, iPad, and desktop with animated exercise demos, hands-free energetic Voice Coach, 3 workout levels (`Light · 2 sets`, `Standard · 3 sets`, `Intense · 4 sets`), Elliptical session timer, 7-day activity calendar, local workout log, offline PDF export, and Apple Health sync.
 
-### Option A: Netlify Drop (No coding, no GitHub required)
-1. Go to [https://app.netlify.com/drop](https://app.netlify.com/drop) on your computer.
-2. Drag and drop this entire `home_workout_pwa` folder (or `home_workout_pwa.zip`) onto the page.
-3. Netlify immediately gives you a private HTTPS link (e.g. `https://your-workout-app.netlify.app`).
-
-### Option B: GitHub Pages or Cloudflare Pages (Free)
-- Upload the contents of `home_workout_pwa/` (`index.html`, `manifest.json`, `sw.js`, and `icons/`) to a GitHub repository and enable **Settings → Pages**, or drag the folder into **Cloudflare Pages**.
+> **Privacy:** All workout logs, weights, reps, and durations are stored **100% locally** on your device (`localStorage`) and are never sent to any server.
 
 ---
 
 ## Install on iPhone or iPad
-1. Open your HTTPS link in **Safari** (must be Safari on iOS/iPadOS).
-2. Tap the **Share** button (square with up arrow).
-3. Scroll down and tap **Add to Home Screen** → **Add**.
-4. Open **Home Workout** from your Home Screen!
 
-> **Offline & Voice Coach:** Once opened once while online, the app caches itself locally and works even in Airplane Mode. Voice Coach uses your iPhone/iPad's built-in speech voices (make sure the side mute switch is not silencing media audio).
+1. Open **https://huibaolin.github.io/home-exercise-tracker/** in **Safari** *(must be Safari on iOS/iPadOS)*.
+2. Tap the **Share** button (square with an upward arrow).
+3. Scroll down and tap **Add to Home Screen** → **Add**.
+4. Open **Exercise Tracker** from your Home Screen — it launches full-screen, keeps the screen awake during active workouts, and works completely offline after the first load.
+
+---
+
+## Apple Health Sync (One-Time Setup on iPhone & iPadOS 17+)
+
+The app sends your **actual elapsed workout minutes** to two simple 2-action Apple Shortcuts:
+
+### 1. `Log Strength Workout`
+1. Open the **Shortcuts** app → tap **`+`** → rename to **`Log Strength Workout`**.
+2. Add **Get Numbers from Input** → tap **`Input`** → choose **`Shortcut Input`** *(if `Shortcut Input` isn't shown, tap **`ⓘ`** → turn **Show in Share Sheet** ON first, then select **`Shortcut Input`**)*.
+3. Add **Log Workout** (Apple Health) → pick **`Traditional Strength Training`** → tap **`>`**:
+   - **Date:** *(leave blank)*
+   - **Duration:** press & hold (or right-click on iPad) → **Select Variable** → **`Numbers`**, unit **`minutes`**
+   - **Calories:** `0`
+
+### 2. `Log Elliptical Workout`
+1. **Duplicate** `Log Strength Workout` → rename to **`Log Elliptical Workout`**.
+2. In **Log Workout**, change the workout type to **`Elliptical`** and set **Distance** to `0`.
+
+*(Ensure **Settings → [Your Name] → iCloud → Health** is ON to sync workouts between iPad and iPhone, and allow Shortcuts to write Workouts when prompted.)*
+
+---
+
+## Hosting / Updating on GitHub Pages
+
+1. Upload the contents of `home_workout_pwa/` (`index.html`, `manifest.json`, `sw.js`, `README.md`, and `icons/`) to the root of your GitHub repository.
+2. Enable **Settings → Pages → Deploy from a branch → `main` / `(root)`**.
+3. When updating later, upload the new `index.html` and `sw.js` — the bumped cache version updates the installed iPhone/iPad app automatically while preserving your saved history.
