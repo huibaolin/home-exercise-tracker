@@ -383,8 +383,9 @@
       </div>
       <div class="btn-row">
         <span id="wotd-progress" class="text-muted" style="font-size:14.5px;font-weight:600;"></span>
-        <button id="btn-wotd-skip" class="btn btn-sm" style="display:none;">Skip ▶▶</button>
-        <button id="btn-wotd-start" class="btn btn-primary" style="padding:10px 18px;font-size:16px;">▶ Start Workout</button>
+        <button id="btn-wotd-pause" type="button" class="btn btn-sm" style="display:none;">❚❚ Pause</button>
+        <button id="btn-wotd-skip" type="button" class="btn btn-sm" style="display:none;">Skip ▶▶</button>
+        <button id="btn-wotd-start" type="button" class="btn btn-primary" style="padding:10px 18px;font-size:16px;">▶ Start Workout</button>
       </div>
     </section>
 
@@ -410,10 +411,11 @@
           <!-- Streamlined Single Control Bar -->
           <div class="controls-bar border-t">
             <div class="btn-row">
-              <button id="btn-prev" class="btn btn-sm" title="Previous exercise">←</button>
-              <button id="btn-guided-set" class="btn btn-sm btn-primary">▶ Start Set</button>
-              <button id="btn-next" class="btn btn-sm" title="Next exercise">→</button>
-              <button id="btn-voice-toggle" class="btn btn-sm" aria-pressed="false" title="Toggle Voice Coach">🔇 Voice</button>
+              <button id="btn-prev" type="button" class="btn btn-sm" title="Previous exercise">←</button>
+              <button id="btn-guided-set" type="button" class="btn btn-sm btn-primary">▶ Start Set</button>
+              <button id="btn-guided-pause" type="button" class="btn btn-sm" style="display:none;">❚❚ Pause</button>
+              <button id="btn-next" type="button" class="btn btn-sm" title="Next exercise">→</button>
+              <button id="btn-voice-toggle" type="button" class="btn btn-sm" aria-pressed="false" title="Toggle Voice Coach">🔇 Voice</button>
             </div>
             <div class="btn-row">
               <button id="btn-timer-toggle" class="btn btn-sm mono" title="Start or pause rest timer">⏱ 01:30</button>
@@ -705,7 +707,15 @@
             <div class="btn-row border-t" style="padding-top:12px;">
               <span class="text-muted" style="font-size:14.5px;font-weight:600;">Voice Coach:</span>
               <select id="voice-select" class="select" aria-label="Coach Voice" style="padding:7px 10px;font-size:15px;max-width:250px;display:none;"></select>
-              <button id="btn-speak-cue" class="btn btn-sm">🔊 Test / Read Current Cue</button>
+              <button id="btn-speak-cue" type="button" class="btn btn-sm">🔊 Test / Read Current Cue</button>
+            </div>
+            <div class="btn-row border-t" style="padding-top:12px;">
+              <span class="text-muted" style="font-size:14.5px;font-weight:600;">Break Music:</span>
+              <button id="btn-music-toggle" type="button" class="btn btn-sm btn-success" aria-pressed="true">🎵 On</button>
+              <label class="btn btn-sm" style="cursor:pointer;">📁 Choose Audio File<input id="input-music-file" type="file" accept="audio/*" style="display:none;" /></label>
+              <button id="btn-music-test" type="button" class="btn btn-sm">▶ Preview</button>
+              <button id="btn-music-clear" type="button" class="btn btn-ghost btn-sm" style="display:none;">Use Built-In</button>
+              <span id="music-source-label" class="text-muted" style="font-size:14px;">Built-in chill groove</span>
             </div>
           </div>
         </section>
@@ -835,6 +845,7 @@
     const wotdWarmup = document.getElementById('wotd-include-warmup');
     const wotdWarmupLabel = document.getElementById('wotd-warmup-label');
     const btnWotdStart = document.getElementById('btn-wotd-start');
+    const btnWotdPause = document.getElementById('btn-wotd-pause');
     const btnWotdSkip = document.getElementById('btn-wotd-skip');
     const wotdProgress = document.getElementById('wotd-progress');
     const stageStrengthSection = document.getElementById('stage-strength-section');
@@ -1562,27 +1573,236 @@
     window.addEventListener('themechange', () => { refreshPalette(); drawFrame(); });
     refreshPalette();
 
+    // ---------- Shared Web Audio & Break Music Engine ----------
+    let sharedAudioCtx = null;
+    function getAudioCtx() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!sharedAudioCtx) sharedAudioCtx = new AC();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+        return sharedAudioCtx;
+      } catch (e) { return null; }
+    }
     function playChime() {
       try {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-        const ac = new AC(), osc = ac.createOscillator(), gain = ac.createGain();
+        const ac = getAudioCtx(); if (!ac) return;
+        const osc = ac.createOscillator(), gain = ac.createGain();
         osc.type = 'sine'; osc.frequency.setValueAtTime(660, ac.currentTime);
-        gain.gain.setValueAtTime(0.08, ac.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.45);
+        gain.gain.setValueAtTime(0.11, ac.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.45);
         osc.connect(gain); gain.connect(ac.destination); osc.start(); osc.stop(ac.currentTime + 0.45);
       } catch (e) {}
     }
     function playFanfare() {
       try {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-        const ac = new AC();
+        const ac = getAudioCtx(); if (!ac) return;
         [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
           const osc = ac.createOscillator(), gain = ac.createGain(), t0 = ac.currentTime + i * 0.12;
           osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t0);
-          gain.gain.setValueAtTime(0.09, t0); gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
+          gain.gain.setValueAtTime(0.11, t0); gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
           osc.connect(gain); gain.connect(ac.destination); osc.start(t0); osc.stop(t0 + 0.32);
         });
       } catch (e) {}
     }
+
+    const STORE_MUSIC = 'home_plan_break_music_v1';
+    let breakMusicEnabled = true;
+    try { const sm = localStorage.getItem(STORE_MUSIC); if (sm === 'off') breakMusicEnabled = false; } catch (e) {}
+    let breakMusicPlaying = false, breakMusicDuckTimer = null, synthStepTimer = null, synthStep = 0;
+    let synthMasterGain = null, customAudioEl = null, customAudioUrl = '', customAudioName = '';
+    const MUSIC_BASE_VOL = 0.24, MUSIC_DUCK_VOL = 0.05;
+
+    const btnMusicToggle = document.getElementById('btn-music-toggle');
+    const btnMusicTest = document.getElementById('btn-music-test');
+    const btnMusicClear = document.getElementById('btn-music-clear');
+    const musicSourceLabel = document.getElementById('music-source-label');
+
+    function updateMusicUI() {
+      if (!btnMusicToggle) return;
+      btnMusicToggle.setAttribute('aria-pressed', breakMusicEnabled ? 'true' : 'false');
+      btnMusicToggle.classList.toggle('btn-success', breakMusicEnabled);
+      btnMusicToggle.textContent = breakMusicEnabled ? '🎵 On' : '🔇 Off';
+      btnMusicTest.textContent = breakMusicPlaying ? '■ Stop Preview' : '▶ Preview';
+      btnMusicClear.style.display = customAudioEl ? 'inline-flex' : 'none';
+      musicSourceLabel.textContent = customAudioName ? `Track: ${customAudioName}` : 'Built-in chill groove';
+    }
+
+    // Auto-detect optional ./break-music.mp3 placed beside index.html when hosted over HTTP/HTTPS
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      fetch('./break-music.mp3', { method: 'HEAD' }).then(res => {
+        if (res.ok && !customAudioEl) {
+          customAudioEl = new Audio('./break-music.mp3');
+          customAudioEl.loop = true;
+          customAudioEl.volume = MUSIC_BASE_VOL;
+          customAudioName = 'break-music.mp3';
+          updateMusicUI();
+        }
+      }).catch(() => {});
+    }
+
+    function setMusicVolume(vol) {
+      if (customAudioEl) {
+        try { customAudioEl.volume = Math.max(0, Math.min(1, vol)); } catch (e) {}
+      }
+      if (synthMasterGain && sharedAudioCtx) {
+        try {
+          synthMasterGain.gain.cancelScheduledValues(sharedAudioCtx.currentTime);
+          synthMasterGain.gain.setTargetAtTime(vol, sharedAudioCtx.currentTime, 0.08);
+        } catch (e) {}
+      }
+    }
+    function duckBreakMusic(ms = 2600) {
+      if (!breakMusicPlaying) return;
+      setMusicVolume(MUSIC_DUCK_VOL);
+      clearTimeout(breakMusicDuckTimer);
+      breakMusicDuckTimer = setTimeout(() => {
+        if (breakMusicPlaying) setMusicVolume(MUSIC_BASE_VOL);
+      }, ms);
+    }
+
+    // Pleasant offline chill-workout beat (Cmaj7 -> Am7 -> Fmaj7 -> G6 at ~104 BPM)
+    const BREAK_CHORDS = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 261.63, 329.63, 392.00],
+      [174.61, 220.00, 261.63, 329.63],
+      [196.00, 246.94, 293.66, 329.63]
+    ];
+    const BREAK_BASS = [130.81, 110.00, 87.31, 98.00];
+    function playSynthBeatStep() {
+      const ac = getAudioCtx();
+      if (!ac || !synthMasterGain || !breakMusicPlaying) return;
+      const now = ac.currentTime;
+      const bar = Math.floor(synthStep / 8) % BREAK_CHORDS.length;
+      const pos = synthStep % 8;
+      // Soft chord pad on beat 1 of each bar
+      if (pos === 0) {
+        BREAK_CHORDS[bar].forEach(freq => {
+          const osc = ac.createOscillator(), g = ac.createGain();
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.11, now + 0.09);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+          osc.connect(g); g.connect(synthMasterGain);
+          osc.start(now); osc.stop(now + 2.25);
+        });
+      }
+      // Warm rhythmic bass on beats 1 and 3.5
+      if (pos === 0 || pos === 5) {
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(BREAK_BASS[bar], now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.28, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(g); g.connect(synthMasterGain);
+        osc.start(now); osc.stop(now + 0.45);
+      }
+      // Gentle arpeggio pluck on off-beats
+      if (pos === 2 || pos === 4 || pos === 6) {
+        const chord = BREAK_CHORDS[bar], freq = chord[(pos / 2) % chord.length] * 2;
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.06, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(g); g.connect(synthMasterGain);
+        osc.start(now); osc.stop(now + 0.28);
+      }
+      // Soft kick pulse on beats 1 & 3
+      if (pos === 0 || pos === 4) {
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+        g.gain.setValueAtTime(0.25, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(g); g.connect(synthMasterGain);
+        osc.start(now); osc.stop(now + 0.15);
+      }
+      synthStep++;
+    }
+
+    function startBreakMusic(duckInitialMs = 0) {
+      if (!breakMusicEnabled) return;
+      if (breakMusicPlaying) {
+        if (duckInitialMs > 0) duckBreakMusic(duckInitialMs);
+        return;
+      }
+      breakMusicPlaying = true;
+      const startVol = duckInitialMs > 0 ? MUSIC_DUCK_VOL : MUSIC_BASE_VOL;
+      if (customAudioEl) {
+        customAudioEl.volume = startVol;
+        customAudioEl.play().catch(() => {
+          // Fallback to built-in groove if audio file cannot play
+          startSynthGroove(startVol);
+        });
+      } else {
+        startSynthGroove(startVol);
+      }
+      if (duckInitialMs > 0) duckBreakMusic(duckInitialMs);
+      updateMusicUI();
+    }
+    function startSynthGroove(initialVol) {
+      const ac = getAudioCtx();
+      if (!ac) return;
+      if (!synthMasterGain) {
+        synthMasterGain = ac.createGain();
+        synthMasterGain.connect(ac.destination);
+      }
+      synthMasterGain.gain.setValueAtTime(initialVol, ac.currentTime);
+      clearInterval(synthStepTimer);
+      playSynthBeatStep();
+      synthStepTimer = setInterval(playSynthBeatStep, 288); // ~104 BPM eighth-note grid
+    }
+    function stopBreakMusic() {
+      breakMusicPlaying = false;
+      clearTimeout(breakMusicDuckTimer);
+      clearInterval(synthStepTimer); synthStepTimer = null;
+      if (customAudioEl) { try { customAudioEl.pause(); } catch (e) {} }
+      if (synthMasterGain && sharedAudioCtx) {
+        try {
+          synthMasterGain.gain.cancelScheduledValues(sharedAudioCtx.currentTime);
+          synthMasterGain.gain.setTargetAtTime(0.0001, sharedAudioCtx.currentTime, 0.05);
+        } catch (e) {}
+      }
+      updateMusicUI();
+    }
+
+    btnMusicToggle.onclick = () => {
+      breakMusicEnabled = !breakMusicEnabled;
+      try { localStorage.setItem(STORE_MUSIC, breakMusicEnabled ? 'on' : 'off'); } catch (e) {}
+      if (!breakMusicEnabled) stopBreakMusic();
+      else if (timerRunning && !workoutPaused) startBreakMusic(0);
+      updateMusicUI();
+    };
+    document.getElementById('input-music-file').onchange = (ev) => {
+      const file = ev.target.files && ev.target.files[0]; if (!file) return;
+      stopBreakMusic();
+      if (customAudioUrl) { try { URL.revokeObjectURL(customAudioUrl); } catch (e) {} }
+      customAudioUrl = URL.createObjectURL(file);
+      customAudioEl = new Audio(customAudioUrl);
+      customAudioEl.loop = true;
+      customAudioEl.volume = MUSIC_BASE_VOL;
+      customAudioName = file.name;
+      breakMusicEnabled = true;
+      try { localStorage.setItem(STORE_MUSIC, 'on'); } catch (e) {}
+      updateMusicUI();
+      ev.target.value = '';
+    };
+    btnMusicClear.onclick = () => {
+      stopBreakMusic();
+      if (customAudioUrl) { try { URL.revokeObjectURL(customAudioUrl); } catch (e) {} customAudioUrl = ''; }
+      customAudioEl = null; customAudioName = '';
+      updateMusicUI();
+    };
+    btnMusicTest.onclick = () => {
+      getAudioCtx();
+      if (breakMusicPlaying) stopBreakMusic();
+      else {
+        if (!breakMusicEnabled) { breakMusicEnabled = true; try { localStorage.setItem(STORE_MUSIC, 'on'); } catch (e) {} }
+        startBreakMusic(0);
+      }
+    };
+    updateMusicUI();
 
     // Lightbox & Plan Tables
     const lightbox = document.getElementById('lightbox'), lightboxImg = document.getElementById('lightbox-img');
@@ -1700,7 +1920,14 @@
     }
 
     function selectExercise(idx, keepFlow = false) {
-      if (!keepFlow && typeof stopWorkoutFlow === 'function' && workoutFlow.active) stopWorkoutFlow(true);
+      if (!keepFlow) {
+        if (typeof stopWorkoutFlow === 'function' && (workoutFlow.active || workoutPaused)) stopWorkoutFlow(true);
+        else {
+          workoutPaused = false; pausedDuringRest = false;
+          clearTimeout(restResumeTimer); restOnComplete = null;
+          stopBreakMusic(); isPlaying = true; btnPlay.textContent = 'Pause Motion';
+        }
+      }
       if (typeof stopGuidedSet === 'function') stopGuidedSet(true);
       const list = getExercises();
       currentIdx = (idx + list.length) % list.length;
@@ -1730,14 +1957,17 @@
       };
     });
 
-    let restOnComplete = null;
-    function startRestTimer(secOverride, onComplete = null) {
+    let restOnComplete = null, restResumeTimer = null;
+    function startRestTimer(secOverride, onComplete = null, initialSpeechMs = 0) {
       clearInterval(timerInterval);
+      clearTimeout(restResumeTimer);
       restOnComplete = onComplete;
       if (typeof secOverride === 'number') timerRemaining = secOverride;
       else if (timerRemaining <= 0) timerRemaining = getCurrentEx().restSec;
       timerRunning = true;
       updateTimerButton();
+      startBreakMusic(initialSpeechMs);
+      updatePauseButtons();
       timerInterval = setInterval(() => {
         timerRemaining = Math.max(0, timerRemaining - 1);
         updateTimerButton();
@@ -1747,17 +1977,32 @@
           else if (timerRemaining === 3 || timerRemaining === 2 || timerRemaining === 1) speak(String(timerRemaining));
         }
         if (timerRemaining === 0) {
-          clearInterval(timerInterval); timerRunning = false; updateTimerButton(); playChime();
+          clearInterval(timerInterval); timerRunning = false; updateTimerButton();
+          stopBreakMusic();
+          playChime();
           const cb = restOnComplete; restOnComplete = null;
-          if (cb) cb(); else if (voiceEnabled) speak('Time is up! Let us crush the next set!');
+          updatePauseButtons();
+          if (cb) {
+            // Brief 750ms breath after chime so iOS/iPadOS Safari never swallows the next set's announcement
+            restResumeTimer = setTimeout(() => { if (!workoutPaused) cb(); }, 750);
+          } else if (voiceEnabled) {
+            speak('Time is up! Let us crush the next set!');
+          }
         }
       }, 1000);
     }
     btnTimerToggle.onclick = () => {
-      if (timerRunning) { clearInterval(timerInterval); timerRunning = false; updateTimerButton(); }
-      else startRestTimer(undefined, restOnComplete);
+      getAudioCtx();
+      if (timerRunning) {
+        clearInterval(timerInterval); timerRunning = false; stopBreakMusic(); updateTimerButton(); updatePauseButtons();
+      } else {
+        if (workoutPaused) { resumeWorkout(); return; }
+        startRestTimer(undefined, restOnComplete, 0);
+      }
     };
-    document.getElementById('btn-timer-reset').onclick = () => { restOnComplete = null; resetTimer(getCurrentEx().restSec); };
+    document.getElementById('btn-timer-reset').onclick = () => {
+      clearTimeout(restResumeTimer); restOnComplete = null; stopBreakMusic(); resetTimer(getCurrentEx().restSec); updatePauseButtons();
+    };
 
     // ---------- Energetic Offline Voice Coach & Today's Workout Auto-Flow ----------
     const VOICE_META = {
@@ -1784,11 +2029,14 @@
     function pickLine(arr, seed = 0) { return arr[Math.abs(seed) % arr.length]; }
 
     const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
-    let voiceEnabled = false, availableVoices = [], preferredVoice = null, guidedActive = false, guidedTimers = [];
+    let voiceEnabled = false, availableVoices = [], preferredVoice = null;
+    let guidedActive = false, guidedQueue = [], guidedRunStartMs = 0, guidedElapsedMs = 0, guidedNextTimer = null;
+    let workoutPaused = false, pausedDuringRest = false, speakTimer = null;
     const workoutFlow = { active: false, queue: [], pos: 0, workoutKey: 'workoutA' };
 
     const btnVoiceToggle = document.getElementById('btn-voice-toggle');
     const btnGuidedSet = document.getElementById('btn-guided-set');
+    const btnGuidedPause = document.getElementById('btn-guided-pause');
     const voiceSelect = document.getElementById('voice-select');
     const voiceStatus = document.getElementById('voice-status');
 
@@ -1825,57 +2073,185 @@
       };
     }
 
+    function cancelSpeechNow() {
+      clearTimeout(speakTimer);
+      if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    }
     function speak(text, force = false) {
       if (!hasSpeech || (!voiceEnabled && !force)) return;
+      clearTimeout(speakTimer);
+      duckBreakMusic(Math.max(1800, Math.min(4500, text.length * 65)));
+      const runSpeak = () => {
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          const u = new SpeechSynthesisUtterance(text);
+          if (preferredVoice) u.voice = preferredVoice;
+          u.rate = 1.07; u.pitch = 1.09; u.volume = 1.0;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      };
       try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        if (preferredVoice) u.voice = preferredVoice;
-        u.rate = 1.07; u.pitch = 1.09; u.volume = 1.0;
-        window.speechSynthesis.speak(u);
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          speakTimer = setTimeout(runSpeak, 80);
+        } else {
+          runSpeak();
+        }
       } catch (e) {}
     }
+    // Keep WebKit speech synthesis awake across long 60-90s rests
+    setInterval(() => {
+      if (hasSpeech && voiceEnabled && !workoutPaused && (workoutFlow.active || guidedActive || timerRunning)) {
+        try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
+      }
+    }, 10000);
 
     function setVoiceUI(on) {
       voiceEnabled = on;
       btnVoiceToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
       btnVoiceToggle.classList.toggle('btn-success', on);
       btnVoiceToggle.textContent = on ? '🔊 Voice' : '🔇 Voice';
-      if (!on && hasSpeech) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      if (!on) cancelSpeechNow();
     }
-    btnVoiceToggle.onclick = () => { const next = !voiceEnabled; setVoiceUI(next); if (next) speak('Voice coach is ready! Let us go!', true); };
-    document.getElementById('btn-speak-cue').onclick = () => { const ex = getCurrentEx(); speak(`${ex.name}! ${ex.prescription}. ${ex.cue}`, true); };
+    btnVoiceToggle.onclick = () => { getAudioCtx(); const next = !voiceEnabled; setVoiceUI(next); if (next) speak('Voice coach is ready! Let us go!', true); };
+    document.getElementById('btn-speak-cue').onclick = () => { getAudioCtx(); const ex = getCurrentEx(); speak(`${ex.name}! ${ex.prescription}. ${ex.cue}`, true); };
 
-    function scheduleGuided(fn, ms) { const id = setTimeout(() => { if (guidedActive) fn(); }, ms); guidedTimers.push(id); }
+    // ---------- Pausable Guided Event Queue ----------
+    function resetGuidedQueue() {
+      clearTimeout(guidedNextTimer); guidedNextTimer = null;
+      guidedQueue = []; guidedElapsedMs = 0; guidedRunStartMs = Date.now();
+    }
+    function scheduleNextGuidedEvent() {
+      clearTimeout(guidedNextTimer); guidedNextTimer = null;
+      if (!guidedActive || workoutPaused || !guidedQueue.length) return;
+      const next = guidedQueue[0];
+      const delay = Math.max(0, next.atMs - guidedElapsedMs);
+      guidedNextTimer = setTimeout(() => {
+        if (!guidedActive || workoutPaused) return;
+        const item = guidedQueue.shift();
+        guidedElapsedMs = item.atMs;
+        guidedRunStartMs = Date.now();
+        item.fn();
+        if (guidedActive && !workoutPaused) scheduleNextGuidedEvent();
+      }, delay);
+    }
+    function scheduleGuided(fn, ms) {
+      guidedQueue.push({ atMs: ms, fn });
+      guidedQueue.sort((a, b) => a.atMs - b.atMs);
+      if (!guidedNextTimer && guidedActive && !workoutPaused) scheduleNextGuidedEvent();
+    }
 
-    function stopGuidedSet(silent = false) {
-      guidedActive = false; guidedTimers.forEach(clearTimeout); guidedTimers = [];
+    function updatePauseButtons() {
+      const isEllip = wotdSelect.value === 'elliptical';
+      if (isEllip) {
+        const showEllipPause = ellipRunning || ellipBaseSec > 0;
+        btnWotdPause.style.display = showEllipPause ? 'inline-flex' : 'none';
+        btnWotdPause.textContent = ellipRunning ? '❚❚ Pause' : '▶ Resume';
+        btnWotdPause.classList.toggle('btn-primary', !ellipRunning && ellipBaseSec > 0);
+        btnGuidedPause.style.display = 'none';
+        return;
+      }
+      const canPause = workoutFlow.active || guidedActive || timerRunning || workoutPaused;
+      const lbl = workoutPaused ? '▶ Resume' : '❚❚ Pause';
+      btnWotdPause.style.display = (workoutFlow.active || workoutPaused) ? 'inline-flex' : 'none';
+      btnWotdPause.textContent = lbl;
+      btnWotdPause.classList.toggle('btn-primary', workoutPaused);
+      btnGuidedPause.style.display = canPause ? 'inline-flex' : 'none';
+      btnGuidedPause.textContent = lbl;
+      btnGuidedPause.classList.toggle('btn-primary', workoutPaused);
+    }
+
+    function pauseWorkout() {
+      if (wotdSelect.value === 'elliptical') { if (ellipRunning) startEllipticalSession(); return; }
+      if (workoutPaused) return;
+      if (!workoutFlow.active && !guidedActive && !timerRunning) return;
+      workoutPaused = true;
+      isPlaying = false;
+      btnPlay.textContent = 'Play Motion';
+      flushStrengthTime(true);
+      clearTimeout(restResumeTimer);
+      if (guidedActive) {
+        guidedElapsedMs += Math.max(0, Date.now() - guidedRunStartMs);
+        clearTimeout(guidedNextTimer); guidedNextTimer = null;
+      }
+      if (timerRunning) {
+        pausedDuringRest = true;
+        clearInterval(timerInterval); timerRunning = false; updateTimerButton();
+      } else {
+        pausedDuringRest = false;
+      }
+      stopBreakMusic();
+      cancelSpeechNow();
+      setStatus('Paused — tap Resume to continue');
+      updateWotdBanner();
+      updatePauseButtons();
+    }
+
+    function resumeWorkout() {
+      if (wotdSelect.value === 'elliptical') { if (!ellipRunning) startEllipticalSession(); return; }
+      if (!workoutPaused) return;
+      getAudioCtx();
+      workoutPaused = false;
+      isPlaying = true;
+      btnPlay.textContent = 'Pause Motion';
+      ensureStrengthClockStarted();
+      if (pausedDuringRest) {
+        pausedDuringRest = false;
+        setStatus(`Rest · ${formatSec(timerRemaining)}`);
+        startRestTimer(timerRemaining, restOnComplete, 0);
+      } else if (guidedActive) {
+        guidedRunStartMs = Date.now();
+        setStatus('Resuming…');
+        scheduleNextGuidedEvent();
+      } else if (workoutFlow.active && timerRemaining === 0) {
+        startGuidedSet(true);
+      }
+      updateWotdBanner();
+      updatePauseButtons();
+    }
+
+    function toggleWorkoutPause() {
+      if (wotdSelect.value === 'elliptical') { startEllipticalSession(); return; }
+      if (workoutPaused) resumeWorkout(); else pauseWorkout();
+    }
+    btnWotdPause.onclick = toggleWorkoutPause;
+    btnGuidedPause.onclick = toggleWorkoutPause;
+
+    function stopGuidedSet(silent = false, cancelSpeech = true) {
+      guidedActive = false;
+      resetGuidedQueue();
       btnGuidedSet.textContent = '▶ Start Set'; btnGuidedSet.classList.remove('btn-danger'); btnGuidedSet.classList.add('btn-primary');
       setStatus(silent ? '' : 'Set stopped');
-      if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      if (cancelSpeech) cancelSpeechNow();
+      updatePauseButtons();
     }
 
     function updateWotdBanner() {
       const isEllip = wotdSelect.value === 'elliptical';
       if (isEllip) {
         btnWotdSkip.style.display = 'none';
-        btnWotdStart.textContent = ellipRunning ? '■ Stop & Save' : '▶ Start Elliptical';
-        btnWotdStart.classList.toggle('btn-danger', ellipRunning);
-        btnWotdStart.classList.toggle('btn-primary', !ellipRunning);
-        wotdProgress.textContent = ellipRunning ? 'Active' : '';
+        const ellipActive = ellipRunning || ellipBaseSec > 0;
+        btnWotdStart.textContent = ellipActive ? '■ Stop & Save' : '▶ Start Elliptical';
+        btnWotdStart.classList.toggle('btn-danger', ellipActive);
+        btnWotdStart.classList.toggle('btn-primary', !ellipActive);
+        wotdProgress.textContent = ellipRunning ? 'Active' : (ellipBaseSec > 0 ? 'Paused' : '');
+        updatePauseButtons();
         return;
       }
       if (!workoutFlow.active) {
         btnWotdStart.textContent = '▶ Start Workout';
         btnWotdStart.classList.remove('btn-danger'); btnWotdStart.classList.add('btn-primary');
-        btnWotdSkip.style.display = 'none'; wotdProgress.textContent = ''; return;
+        btnWotdSkip.style.display = 'none'; wotdProgress.textContent = '';
+        updatePauseButtons();
+        return;
       }
       btnWotdStart.textContent = '■ Stop';
       btnWotdStart.classList.remove('btn-primary'); btnWotdStart.classList.add('btn-danger');
       btnWotdSkip.style.display = 'inline-flex';
       const ex = getCurrentEx(), arr = completedSets[ex.id] || [];
       const curSet = Math.min(ex.sets, arr.filter(Boolean).length + 1);
-      wotdProgress.textContent = `${workoutFlow.pos + 1}/${workoutFlow.queue.length} · Set ${curSet}/${ex.sets}`;
+      wotdProgress.textContent = `${workoutFlow.pos + 1}/${workoutFlow.queue.length} · Set ${curSet}/${ex.sets}${workoutPaused ? ' · Paused' : ''}`;
+      updatePauseButtons();
     }
 
     function syncWotdView(exerciseIdx = 0) {
@@ -1892,14 +2268,18 @@
       }
       updateWotdBanner(); updateHealthSummary();
     }
-    wotdSelect.onchange = () => { if (workoutFlow.active) stopWorkoutFlow(true); syncWotdView(0); };
-    wotdLevel.onchange = () => { if (workoutFlow.active) stopWorkoutFlow(true); applyWorkoutLevel(wotdLevel.value, true); };
+    wotdSelect.onchange = () => { if (workoutFlow.active || workoutPaused) stopWorkoutFlow(true); syncWotdView(0); };
+    wotdLevel.onchange = () => { if (workoutFlow.active || workoutPaused) stopWorkoutFlow(true); applyWorkoutLevel(wotdLevel.value, true); };
 
     function stopWorkoutFlow(silent = false) {
       flushStrengthTime(true);
       workoutFlow.active = false; workoutFlow.queue = []; workoutFlow.pos = 0;
-      restOnComplete = null; clearInterval(timerInterval); timerRunning = false; updateTimerButton();
-      stopGuidedSet(true); updateWotdBanner(); refreshTrackerVisuals();
+      workoutPaused = false; pausedDuringRest = false;
+      clearTimeout(restResumeTimer); restOnComplete = null;
+      clearInterval(timerInterval); timerRunning = false; updateTimerButton();
+      stopBreakMusic();
+      isPlaying = true; btnPlay.textContent = 'Pause Motion';
+      stopGuidedSet(true, true); updateWotdBanner(); refreshTrackerVisuals();
       if (!silent) setStatus('Workout stopped');
     }
 
@@ -1907,10 +2287,10 @@
       workoutFlow.pos++;
       if (workoutFlow.pos >= workoutFlow.queue.length) {
         flushStrengthTime(true);
-        const wName = WORKOUTS[workoutFlow.workoutKey]?.short || 'your workout';
-        workoutFlow.active = false; restOnComplete = null; playFanfare(); updateWotdBanner(); refreshTrackerVisuals();
+        workoutFlow.active = false; workoutPaused = false; pausedDuringRest = false;
+        restOnComplete = null; stopBreakMusic(); playFanfare(); updateWotdBanner(); refreshTrackerVisuals();
         setStatus('Workout Complete! 🏆');
-        speak(`Yes! Workout complete! You crushed ${wName} from start to finish! Incredible energy today, grab some water and enjoy the win!`);
+        speak(`Yes! Workout complete! You crushed ${WORKOUTS[workoutFlow.workoutKey]?.short || 'your workout'} from start to finish! Incredible energy today, grab some water and enjoy the win!`);
         return;
       }
       const next = workoutFlow.queue[workoutFlow.pos];
@@ -1922,7 +2302,7 @@
         : `Awesome job on ${prevExName}! Up next: ${nextEx.name} on your ${nextEx.equip}. 20 seconds to get into position!`;
       setStatus(`Up next: ${nextEx.name} · ${transitionSec}s`);
       speak(msg);
-      startRestTimer(transitionSec, () => { if (workoutFlow.active) startGuidedSet(true); });
+      startRestTimer(transitionSec, () => { if (workoutFlow.active) startGuidedSet(true); }, 4200);
     }
 
     function completeNextSetFromGuide(ex) {
@@ -1936,11 +2316,12 @@
         if (currentTab === 'warmup') e.warmup = true; else e.strength = currentTab;
         saveLog(today, e); persistAll(); refreshTrackerVisuals(); renderSetBoxes(); renderExerciseList();
       }
-      playChime(); stopGuidedSet(true); updateWotdBanner();
+      playChime(); stopGuidedSet(true, false); updateWotdBanner();
       if (!allDone) {
         setStatus(`Set ${setNum}/${ex.sets} done ✓ · Rest ${ex.restSec}s`);
         speak(`${pickLine(HYPE.setDone, setNum + currentIdx)} Set ${setNum} done! Catch your breath for ${ex.restSec} seconds.`);
-        startRestTimer(ex.restSec, workoutFlow.active ? () => { if (workoutFlow.active) startGuidedSet(true); } : null);
+        // Auto-start next set (2nd, 3rd, 4th...) with the exact same full audio announcement as Set 1
+        startRestTimer(ex.restSec, () => { startGuidedSet(true); }, 3800);
       } else if (workoutFlow.active) {
         advanceFlowToNextExercise(ex.name, currentTab);
       } else {
@@ -1950,24 +2331,34 @@
     }
 
     function startGuidedSet(fromFlow = false) {
-      if (guidedActive && !fromFlow) { flushStrengthTime(true); stopGuidedSet(false); updateHealthSummary(); return; }
+      getAudioCtx();
+      if ((guidedActive || workoutPaused) && !fromFlow) {
+        flushStrengthTime(true); workoutPaused = false; pausedDuringRest = false;
+        clearInterval(timerInterval); timerRunning = false; clearTimeout(restResumeTimer); restOnComplete = null;
+        stopBreakMusic(); isPlaying = true; btnPlay.textContent = 'Pause Motion';
+        stopGuidedSet(false, true); updateTimerButton(); updateHealthSummary(); return;
+      }
       ensureStrengthClockStarted();
       if (!voiceEnabled && hasSpeech) setVoiceUI(true);
-      clearInterval(timerInterval); timerRunning = false; restOnComplete = null; updateTimerButton();
-      guidedActive = true; isPlaying = true; btnPlay.textContent = 'Pause Motion';
+      workoutPaused = false; pausedDuringRest = false;
+      clearInterval(timerInterval); timerRunning = false; clearTimeout(restResumeTimer); restOnComplete = null;
+      stopBreakMusic(); updateTimerButton();
+      guidedActive = true; resetGuidedQueue();
+      isPlaying = true; btnPlay.textContent = 'Pause Motion';
       btnGuidedSet.textContent = '■ Stop Set'; btnGuidedSet.classList.remove('btn-primary'); btnGuidedSet.classList.add('btn-danger');
 
       const ex = getCurrentEx(), meta = VOICE_META[ex.id] || { reps: 10, sec: 3.8 }, sides = meta.perSide ? 2 : 1;
       const arr = completedSets[ex.id] || [], curSetNum = Math.min(ex.sets, arr.filter(Boolean).length + 1);
       updateWotdBanner();
 
+      // Same crisp audio announcement for 1st, 2nd, 3rd, and 4th sets
       let t = 0;
       setStatus(`Set ${curSetNum}/${ex.sets} · Get ready…`);
       speak(`Let us attack ${ex.name}! Set ${curSetNum} of ${ex.sets}. Get ready!`);
-      t += 3000;
-      scheduleGuided(() => { setStatus('3…'); speak('3'); }, t); t += 900;
-      scheduleGuided(() => { setStatus('2…'); speak('2'); }, t); t += 900;
-      scheduleGuided(() => { setStatus('1…'); speak('1'); }, t); t += 900;
+      t += 3600;
+      scheduleGuided(() => { setStatus('3…'); speak('3'); }, t); t += 950;
+      scheduleGuided(() => { setStatus('2…'); speak('2'); }, t); t += 950;
+      scheduleGuided(() => { setStatus('1…'); speak('1'); }, t); t += 950;
 
       for (let side = 1; side <= sides; side++) {
         const sideLabel = sides === 2 ? ` (Side ${side}/2)` : '';
@@ -2024,7 +2415,8 @@
     }
 
     btnWotdStart.onclick = () => {
-      if (wotdSelect.value === 'elliptical') { if (ellipRunning) stopAndSaveElliptical(); else startEllipticalSession(); return; }
+      getAudioCtx();
+      if (wotdSelect.value === 'elliptical') { if (ellipRunning || ellipBaseSec > 0) stopAndSaveElliptical(); else startEllipticalSession(); return; }
       if (workoutFlow.active) { stopWorkoutFlow(false); return; }
       const chosenKey = wotdSelect.value || 'workoutA', queue = [];
       if (chosenKey !== 'warmup' && wotdWarmup.checked) WORKOUTS.warmup.exercises.forEach((_, idx) => queue.push({ tabKey: 'warmup', idx }));
@@ -2033,6 +2425,7 @@
       persistAll();
 
       strengthStartedAt = Date.now();
+      workoutPaused = false; pausedDuringRest = false;
       workoutFlow.active = true; workoutFlow.queue = queue; workoutFlow.pos = 0; workoutFlow.workoutKey = chosenKey;
       if (hasSpeech) setVoiceUI(true);
       const first = queue[0];
@@ -2040,16 +2433,22 @@
       const wTitle = WORKOUTS[chosenKey].short;
       setStatus(`Starting ${wTitle}…`);
       speak(`Let us go! Time to crush ${wTitle}! Stay strong, breathe steady, and own every rep!`);
-      guidedActive = true;
+      guidedActive = true; resetGuidedQueue();
       scheduleGuided(() => { if (workoutFlow.active) startGuidedSet(true); }, 4200);
+      updatePauseButtons();
     };
 
     btnWotdSkip.onclick = () => {
       if (!workoutFlow.active) return;
-      if (timerRunning && restOnComplete) {
+      getAudioCtx();
+      workoutPaused = false; pausedDuringRest = false;
+      isPlaying = true; btnPlay.textContent = 'Pause Motion';
+      clearTimeout(restResumeTimer);
+      stopBreakMusic();
+      if (restOnComplete) {
         const cb = restOnComplete; clearInterval(timerInterval); timerRunning = false; restOnComplete = null; updateTimerButton(); cb();
       } else {
-        const prev = getCurrentEx(); stopGuidedSet(true); advanceFlowToNextExercise(prev.name, currentTab);
+        const prev = getCurrentEx(); stopGuidedSet(true, true); advanceFlowToNextExercise(prev.name, currentTab);
       }
     };
 
